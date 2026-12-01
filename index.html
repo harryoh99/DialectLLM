@@ -1,1433 +1,303 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f8f9f5" />
-    <meta
-      name="description"
-      content="DialectLLM: linguist-guided, parallel conversations across nine English dialects. Explore the framework, DialectLLM-Bench, and findings on dialect-aware language models."
-    />
-    <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="DialectLLM — Beyond Standard American English"
-    />
-    <meta
-      property="og:description"
-      content="Nine English dialects. Three dimensions of language. A framework for more dialect-aware conversational AI."
-    />
-    <title>DialectLLM · Beyond Standard American English</title>
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-    <link rel="stylesheet" href="styles.css" />
-    <script src="assets/benchmark-data.js" defer></script>
-    <script src="script.js" defer></script>
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="nav-wrap">
-        <a class="brand" href="#" aria-label="DialectLLM home"
-          ><span class="brand-symbol" aria-hidden="true">d<span>]</span></span
-          >Dialect<span>LLM</span></a
-        >
-        <button
-          class="menu-toggle"
-          aria-controls="main-nav"
-          aria-expanded="false"
-          hidden
-        >
-          Menu <span aria-hidden="true">☰</span>
-        </button>
-        <nav id="main-nav" aria-label="Main navigation">
-          <a href="#overview">Overview</a><a href="#framework">Framework</a
-          ><a href="#data">Data</a><a href="#benchmark">Benchmark</a
-          ><a href="#findings">Findings</a>
-          <a class="nav-paper" href="assets/paper.pdf"
-            >Read the paper <span aria-hidden="true">↗</span></a
-          >
-        </nav>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DialectLLM</title>
+<meta name="description" content="DialectLLM (NeurIPS 2026): linguist-validated, dialect-parallel conversations in nine English dialects, with DialectLLM-Bench." />
+<link rel="canonical" href="https://harryoh99.github.io/DialectLLM/" />
+<meta property="og:title" content="DialectLLM (NeurIPS 2026)" />
+<meta property="og:description" content="A Dialect-Aware Dialog[ue] Generation Framework Beyond Standard American English." />
+<meta property="og:url" content="https://harryoh99.github.io/DialectLLM/" />
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&amp;display=swap" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#161d27"/><circle cx="29" cy="29" r="19" fill="#2a5a96"/><path d="M26.9,10.1L29.7,10.5L32.4,12.5M18.5,13.1L25.1,11.0L32.4,12.5M10.0,28.5L10.3,25.8L13.0,19.7L18.2,15.1L25.0,12.6L32.4,12.5M15.3,42.2L12.6,37.1L12.7,30.7L15.2,24.3L19.9,18.6L25.9,14.5L32.4,12.5M21.1,46.3L18.9,42.5L19.4,35.2L21.5,28.4L24.7,21.8L28.5,16.2L32.4,12.5M25.8,47.7L26.3,47.1L27.0,45.1L27.8,42.0L28.7,38.0L30.1,31.0L31.3,23.7L32.1,17.2L32.4,12.5M31.0,47.8L35.3,45.1L38.1,38.4L38.7,31.4L37.9,24.0L35.7,17.4L32.4,12.5M39.4,44.9L43.0,41.2L45.0,36.2L45.1,29.4L42.8,22.5L38.3,16.6L32.4,12.5M47.9,29.4L46.9,23.6L43.7,18.5L38.7,14.6L32.4,12.5M42.6,15.7L38.1,13.0L32.4,12.5M36.8,11.6L34.8,11.5L32.4,12.5M32.1,10.2L32.4,12.5M21.5,46.4L22.3,46.7L23.0,47.0L23.8,47.2L24.6,47.4L25.4,47.6L26.2,47.7L27.0,47.8L27.8,47.9L28.6,47.9M11.4,36.2L11.7,36.9L12.2,37.6L12.8,38.3L13.5,39.0L14.3,39.7L15.1,40.4L16.1,41.1L16.7,41.4L17.8,42.0L18.4,42.3L19.6,42.8L20.2,43.1L20.8,43.3L21.5,43.6L22.2,43.8L22.8,44.0L23.5,44.2L24.2,44.4L24.9,44.6L25.6,44.7L26.3,44.9L27.0,45.0L27.7,45.1L28.4,45.2L29.1,45.3L29.8,45.3L30.5,45.4L31.2,45.4L31.9,45.4L32.6,45.4L33.2,45.4L33.9,45.4L34.5,45.4L35.1,45.3L35.7,45.2L36.3,45.1L36.9,45.0L37.5,44.9L38.5,44.6L39.5,44.3L40.3,43.9L41.1,43.4L41.8,43.0M10.4,25.0L10.3,25.8L10.3,26.6L10.5,27.4L10.9,28.2L11.3,29.1L11.9,29.9L12.7,30.7L13.5,31.5L14.0,31.9L14.5,32.3L15.0,32.7L15.6,33.1L16.2,33.5L16.8,33.8L17.4,34.2L18.1,34.5L18.7,34.9L19.4,35.2L20.1,35.5L20.9,35.8L21.6,36.1L22.3,36.4L23.1,36.6L23.9,36.9L24.7,37.1L25.5,37.3L26.3,37.5L27.1,37.7L27.9,37.8L28.7,38.0L29.5,38.1L30.4,38.2L31.2,38.3L32.0,38.4L32.8,38.5L33.6,38.5L34.3,38.5L35.1,38.5L35.9,38.5L36.6,38.5L37.4,38.4L38.1,38.4L38.8,38.3L39.5,38.2L40.1,38.1L40.8,37.9L41.4,37.8L42.0,37.6L42.6,37.4L43.6,37.0L44.6,36.5L45.4,35.9L46.1,35.3L46.7,34.7L47.1,34.0L47.4,33.3M15.9,15.2L15.3,15.8L14.9,16.4L14.7,17.0L14.5,17.7L14.5,18.3L14.6,19.0L14.9,19.8L15.2,20.5L15.7,21.2L16.3,21.9L16.9,22.6L17.7,23.3L18.2,23.7L19.1,24.3L19.6,24.7L20.7,25.3L21.3,25.6L22.4,26.1L23.1,26.4L23.7,26.7L24.3,26.9L25.0,27.2L25.6,27.4L26.3,27.6L27.0,27.8L27.7,28.0L28.4,28.1L29.1,28.3L29.8,28.4L30.5,28.6L31.2,28.7L31.9,28.8L32.6,28.9L33.3,28.9L34.0,29.0L34.7,29.0L35.4,29.0L36.0,29.0L36.7,29.0L37.4,29.0L38.0,29.0L38.6,28.9L39.2,28.8L39.8,28.7L40.4,28.6L41.5,28.4L42.5,28.1L43.4,27.7L44.2,27.3L44.9,26.8L45.6,26.3L46.1,25.7L46.4,25.1L46.7,24.5L46.8,23.8L46.9,23.2L46.8,22.5L46.5,21.7M27.4,10.0L26.7,10.1L26.1,10.3L25.4,10.4L24.6,10.7L23.9,11.1L23.4,11.5L23.0,12.0L22.7,12.6L22.6,13.2L22.7,13.8L22.9,14.4L23.3,15.0L23.8,15.6L24.3,16.0L25.0,16.6L25.6,17.0L26.2,17.4L26.9,17.7L27.6,18.0L28.3,18.3L29.1,18.6L29.8,18.8L30.6,19.0L31.5,19.2L32.3,19.3L33.1,19.4L33.9,19.5L34.7,19.5L35.4,19.5L36.2,19.5L36.9,19.4L37.6,19.3L38.2,19.1L38.8,19.0L39.6,18.6L40.2,18.2L40.7,17.8L41.1,17.3L41.3,16.7L41.3,15.9L41.1,15.3L40.8,14.7L40.3,14.1L39.7,13.4L38.9,12.9L38.4,12.5L37.7,12.1L37.1,11.8L36.4,11.5M29.2,10.0L28.5,10.0L27.8,10.0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".9"/><path d="M19.3,45.3L19.8,45.6L19.3,45.3L18.7,45.0L18.1,44.6L18.6,44.9L19.1,45.2ZM44.7,39.5L45.1,39.0L45.4,38.5L45.1,39.0L44.7,39.5ZM17.0,25.8L17.4,26.4L17.5,26.9L17.8,27.3L17.3,27.1L17.0,26.6L16.8,26.0L16.5,25.6L16.0,25.3L16.6,25.3ZM26.3,20.5L26.3,21.0L26.5,21.5L25.9,21.6L25.2,21.1L25.6,20.8L26.1,20.4L26.6,20.3ZM36.2,19.9L36.5,20.4L36.9,21.0L37.2,21.4L37.6,21.8L37.3,22.2L36.8,22.4L36.5,22.0L36.4,21.4L36.2,20.8L35.9,20.1ZM34.1,17.7L34.1,18.3L33.6,18.5L33.0,18.3L32.8,17.8L33.3,17.9L33.8,17.7ZM45.0,21.7L45.3,22.2L45.6,22.8L45.9,22.4L45.6,21.8L45.2,21.4L44.9,21.0L44.5,20.7L44.3,20.0L44.2,20.6L44.3,21.1L44.6,21.5ZM30.1,10.0L30.6,10.0L31.7,10.1L32.3,10.3L33.0,10.4L33.6,10.5L34.3,10.7L34.9,10.9L35.5,11.1L36.2,11.4L36.8,11.6L37.4,11.9L38.0,12.2L38.5,12.5L39.1,12.9L39.7,13.3L40.2,13.6L40.7,14.0L41.2,14.5L41.7,14.9L42.2,15.4L42.7,15.8L43.1,16.3L43.6,16.8L44.0,17.3L44.4,17.9L44.8,18.4L45.1,19.0L45.5,19.5L45.8,20.1L46.1,20.7L46.3,21.3L46.6,21.9L46.8,22.5L47.1,23.2L47.2,23.8L47.3,24.4L47.3,24.9L46.9,25.2L46.6,24.8L46.6,25.3L46.9,25.8L47.2,26.2L47.3,25.7L47.2,25.1L47.4,25.6L47.6,26.2L47.7,26.7L47.7,27.2L47.7,27.7L47.7,28.2L47.7,28.8L47.6,29.4L47.4,30.0L47.3,30.5L47.0,30.1L46.9,29.6L46.7,29.1L46.4,28.6L46.2,28.1L45.9,27.7L45.6,27.3L45.3,26.9L45.3,27.4L45.0,26.9L45.3,27.4L45.6,28.0L45.9,28.6L46.2,29.1L46.3,29.8L46.6,30.4L47.0,30.8L47.1,31.3L47.5,30.7L47.6,30.2L47.7,30.9L47.6,31.7L47.5,32.3L47.4,32.8L47.2,33.3L46.9,34.2L46.6,35.0L46.4,35.5L46.1,36.1L45.8,36.8L45.7,37.3L45.5,37.8L45.3,38.4L45.1,38.9L44.8,39.3L44.5,39.8L43.9,40.4L43.6,40.8L43.3,41.2L43.0,41.6L42.7,42.0L42.3,42.4L41.8,42.9L41.4,43.2L40.9,43.7L40.3,44.1L39.9,44.4L39.4,44.7L38.8,45.0L38.9,44.5L39.1,43.9L39.5,43.3L39.6,42.7L39.7,42.1L40.0,41.7L40.3,41.2L40.7,40.9L40.8,40.4L40.9,39.8L40.9,39.2L40.6,38.7L40.4,38.2L40.7,37.7L40.9,37.0L40.6,36.6L40.2,36.9L39.8,36.5L39.2,36.4L38.7,36.6L38.2,36.8L37.5,37.0L37.0,37.0L36.4,37.1L35.7,37.1L35.2,36.7L34.8,36.4L34.6,35.9L34.3,35.5L34.0,35.0L33.7,34.5L33.5,34.0L33.9,33.5L34.1,32.9L34.1,32.4L33.9,31.8L34.2,31.4L34.5,30.9L34.8,30.3L35.2,29.8L35.8,29.4L36.2,29.1L36.1,28.6L36.4,28.0L36.8,27.7L37.0,27.1L37.6,27.2L38.1,27.0L38.7,26.7L39.4,26.5L39.9,26.3L40.4,26.1L40.7,26.5L40.7,27.1L41.1,27.4L41.6,27.4L42.0,27.7L42.5,27.8L42.8,27.3L43.3,26.8L43.9,26.9L44.4,26.9L44.7,26.4L45.1,26.1L45.0,25.6L44.9,25.0L44.7,24.4L44.3,24.9L43.9,25.2L43.4,24.9L43.0,24.4L43.3,23.9L43.5,23.3L43.8,22.9L44.3,22.9L44.4,22.3L43.8,22.0L43.4,21.5L43.4,22.1L42.8,22.0L42.7,22.5L42.8,23.0L43.0,23.5L43.0,24.0L42.5,24.2L42.7,24.7L42.9,25.2L42.8,25.7L42.4,25.2L42.1,24.8L41.8,24.3L41.3,24.0L40.8,23.7L40.4,23.4L40.3,23.9L40.7,24.2L41.2,24.4L41.7,24.7L41.7,25.2L41.2,25.0L40.8,24.7L40.3,24.5L39.9,24.0L39.4,24.2L38.9,24.4L38.7,24.9L38.3,25.3L38.2,25.8L38.2,26.4L37.6,26.8L37.1,27.0L36.6,26.7L36.2,26.3L36.2,25.8L36.2,25.3L36.0,24.8L36.5,24.6L37.1,24.6L37.6,24.5L37.6,23.7L37.1,23.2L36.7,22.9L37.3,22.9L37.7,22.4L38.0,21.9L38.0,21.4L38.4,21.1L38.3,20.6L38.1,20.1L38.5,20.5L38.9,20.9L39.4,20.9L39.7,20.4L39.9,19.9L39.7,19.3L39.6,18.8L39.9,18.4L39.4,18.8L38.9,18.3L38.6,17.8L38.5,17.3L38.3,17.9L38.5,18.6L38.9,18.9L39.2,19.8L39.1,20.4L38.5,19.9L38.2,19.5L37.8,19.8L37.3,19.4L37.0,18.8L37.2,18.3L37.2,17.6L37.1,17.0L37.0,16.4L37.3,15.9L37.9,16.1L38.8,16.0L39.2,16.4L38.7,16.6L39.4,17.0L39.2,16.2L38.9,15.8L38.9,15.1L38.7,14.6L38.4,14.2L38.0,13.9L38.8,14.0L39.5,14.5L39.2,14.1L38.7,13.9L38.1,13.7L37.6,13.5L38.1,13.6L37.6,13.3L37.1,13.1L36.6,12.8L36.2,12.5L35.8,12.2L35.2,12.1L35.6,11.8L35.1,11.5L34.6,11.3L34.1,11.0L33.6,10.8L32.4,10.6L31.6,10.4L31.0,10.3L30.5,10.2L30.0,10.2L29.5,10.3L28.9,10.3L28.1,10.3L27.3,10.3L27.8,10.2L28.3,10.2L28.8,10.0L29.3,10.0L30.0,10.0ZM26.5,14.2L26.0,14.7L26.6,14.6L26.4,15.1L25.8,14.9L25.1,15.1L24.6,15.1L23.8,15.1L23.2,15.4L22.8,15.9L23.0,16.4L23.0,16.9L23.1,17.4L22.7,17.9L23.4,17.7L24.1,17.5L24.6,17.0L25.0,16.7L25.5,16.1L26.0,16.4L26.2,17.0L25.7,17.5L26.5,17.5L26.5,18.1L26.3,18.6L26.4,19.1L26.6,19.6L26.6,20.1L25.9,20.2L25.2,20.2L24.6,19.9L24.1,19.9L23.4,20.1L24.2,20.1L24.1,20.8L24.2,21.3L24.9,21.2L24.5,21.6L24.0,21.5L23.4,21.7L23.9,21.3L23.3,21.0L22.8,21.2L22.3,21.2L22.2,21.7L21.7,21.5L21.2,21.5L20.8,21.9L20.2,22.2L20.6,21.6L20.3,22.0L20.0,22.7L19.5,22.8L19.0,22.8L18.4,23.0L18.0,23.3L17.9,23.8L17.6,24.5L17.3,25.0L17.2,24.3L17.5,23.7L17.5,23.2L17.2,22.8L16.9,22.4L16.4,22.5L16.2,22.0L15.6,21.8L15.0,22.1L14.7,22.5L14.3,23.0L14.1,23.5L13.9,24.0L13.9,24.6L14.2,25.0L14.7,25.0L15.1,24.7L15.5,25.0L15.2,25.5L14.8,25.8L14.5,26.3L14.8,26.7L15.2,27.1L15.2,27.6L14.9,28.2L14.7,28.8L14.8,29.3L15.3,29.6L15.7,29.9L16.1,30.2L16.5,29.9L17.1,30.0L17.2,30.5L17.2,31.0L17.3,30.4L17.8,30.3L18.1,30.9L18.6,31.2L18.9,31.6L19.4,31.6L19.7,32.1L19.9,32.6L20.2,33.0L20.6,33.6L21.0,34.0L21.5,34.2L22.1,34.8L22.3,35.8L22.2,36.3L22.8,36.6L23.4,37.0L23.8,37.3L24.3,37.7L24.8,38.0L25.3,38.1L25.7,38.5L26.1,38.9L26.6,39.1L26.8,39.7L26.5,40.1L25.8,40.5L25.3,40.9L25.0,41.5L24.8,42.0L24.2,42.5L23.8,42.9L23.0,42.7L22.5,42.7L21.9,42.9L21.8,43.4L21.3,43.7L20.8,43.9L20.3,44.0L19.8,43.7L19.8,44.2L19.1,44.0L18.5,43.9L18.9,44.3L18.4,44.4L18.9,44.7L18.3,44.6L17.8,44.3L17.4,43.9L17.0,43.4L16.7,42.8L16.5,42.3L16.5,41.7L16.4,41.2L16.3,40.4L16.3,39.9L16.3,39.1L16.0,38.4L15.5,37.8L15.1,37.2L14.8,36.7L14.7,36.2L14.5,35.5L14.3,34.8L14.1,34.1L14.0,33.4L14.4,33.1L14.2,32.5L14.5,32.1L15.0,31.8L15.4,31.4L15.5,30.8L15.5,30.2L15.1,29.9L14.7,29.6L14.5,29.1L14.4,28.6L14.3,28.1L14.3,27.6L14.1,27.1L13.9,26.6L13.7,25.7L13.4,25.2L13.2,24.5L13.0,23.8L13.0,23.3L13.0,22.8L13.3,22.3L13.5,21.8L13.7,21.0L13.9,20.5L14.1,20.0L14.3,19.5L14.6,19.0L14.9,18.5L14.5,18.8L14.3,19.3L14.0,20.0L13.7,20.4L13.5,20.9L13.6,20.3L13.9,19.9L14.0,19.4L14.4,18.9L14.7,18.3L15.1,17.8L15.4,17.4L15.6,16.9L15.9,16.5L16.3,16.1L16.7,15.7L17.2,15.3L17.7,15.0L18.4,14.6L19.0,14.2L19.7,13.9L20.0,13.5L20.6,13.1L21.1,12.8L21.8,12.5L22.4,12.2L23.1,11.7L23.8,11.3L24.3,11.0L23.8,10.9L24.2,10.6L24.7,10.6L25.2,10.5L25.7,10.4L26.2,10.5L26.7,10.4L27.2,10.5L27.5,10.9L27.0,11.0L26.5,11.2L26.1,11.5L25.9,12.0L25.6,12.5L25.3,12.9L25.6,13.3L25.5,13.8L26.2,14.0L26.7,13.6L26.4,14.0ZM26.9,12.6L26.5,13.0L27.0,12.9L26.6,13.2L26.2,13.5L25.7,13.5L25.4,13.0L25.8,12.6L26.3,12.6L26.9,12.5ZM27.7,13.9L28.0,14.3L28.0,14.8L28.3,15.2L27.9,15.5L28.1,16.1L27.6,16.5L27.4,16.0L27.4,16.5L27.0,16.9L26.5,16.8L26.4,16.3L26.0,15.8L26.7,15.8L27.2,15.5L27.2,15.0L26.9,14.4L27.3,13.9L27.8,13.8ZM38.4,14.6L37.9,14.6L37.5,14.3L37.0,13.9L36.6,13.5L37.1,13.8L37.6,14.3L38.1,14.6ZM31.0,13.3L30.6,13.6L30.0,13.6L29.4,13.7L28.9,13.8L28.6,13.4L29.2,13.4L29.7,13.2L30.1,12.9L30.6,13.0ZM32.5,13.7L32.7,14.2L33.2,14.1L33.0,14.6L33.1,15.1L33.2,15.7L33.0,16.2L32.6,16.6L32.0,17.1L31.5,17.4L30.9,17.5L30.5,17.8L30.0,18.1L29.7,18.7L29.3,18.4L29.0,17.8L28.9,17.3L29.0,16.8L29.4,16.3L29.9,16.0L29.4,16.0L29.9,15.9L29.6,15.5L29.9,15.1L30.0,14.5L29.5,14.3L29.7,13.8L30.3,13.8L30.8,13.6L31.3,13.6L31.7,13.9L32.1,13.6Z" fill="#fff"/><defs><radialGradient id="shC" cx="22.4" cy="21.4" r="28.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs><circle cx="29" cy="29" r="19" fill="url(#shC)"/><circle cx="29" cy="29" r="19" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.4"/><rect x="33" y="36" width="25" height="18" rx="5" fill="#ff9900" stroke="#161d27" stroke-width="2.6"/><path d="M42.6 40.5h-5v9h5M37.6 45h4.4M46 49.5v-9l6.4 9v-9" fill="none" stroke="#161d27" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>DialectLLM</a>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a><a href="#framework">Framework</a><a href="#user-model">User vs. model</a><a href="#bench">Benchmark</a><a href="#post-training">Post-training</a><a class="accent" href="https://arxiv.org/abs/2601.22888">Paper <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="venue">NeurIPS 2026</p>
+      <h1>DialectLLM: A <span class="nw">Dialect-Aware</span> Dialog[ue] Generation Framework Beyond Standard American English</h1>
+      <p class="authors"><span>Jio Oh<sup>1,2*</sup></span>, <span>Paul Vicinanza<sup>2</sup></span>, <span>Thomas Butler<sup>2</sup></span>, <span>Steven Euijong Whang<sup>1</sup></span>, <span>Dezhi Hong<sup>2</sup></span>, <span>Amani Namboori<sup>2</sup></span></p>
+      <p class="affil"><span><sup>1</sup>KAIST</span><span><sup>2</sup>Amazon</span></p>
+      <p class="note"><sup>*</sup>Work done during an internship at Amazon · <a href="mailto:harryoh99@kaist.ac.kr">harryoh99@kaist.ac.kr</a></p>
+      <div class="pills">
+        <a class="pill hot" href="https://arxiv.org/abs/2601.22888">Paper <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+        <a class="pill" href="https://openreview.net/forum?id=NcciyroKQl">OpenReview <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+        <a class="pill off" data-release="code" aria-disabled="true">Code <small>soon</small></a>
+        <a class="pill off" data-release="data" aria-disabled="true">Dataset <small>soon</small></a>
+        <a class="pill" href="#citation">BibTeX <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
       </div>
-    </header>
+    </div>
+    <div class="hero-logos">
+      <img class="np" src="assets/logos/neurips_white.png" width="277" height="120" alt="NeurIPS (Neural Information Processing Systems)" />
+      <div class="row"><img src="assets/logos/kaist_white.png" width="335" height="96" alt="KAIST" /><span class="div" aria-hidden="true"></span><img src="assets/logos/amazon_science_white.png" width="505" height="96" alt="Amazon Science" /></div>
+    </div>
+  </div>
+</section>
 
-    <main id="main">
-      <section class="hero container" aria-labelledby="paper-title">
-        <div class="eyebrow hero-eyebrow">
-          <span class="status-dot" aria-hidden="true"></span> LANGUAGE VARIATION
-          · CONVERSATIONAL AI
-        </div>
-        <p class="hero-wordmark" aria-hidden="true">
-          Dialect<span>LLM</span><span class="wordmark-period">.</span>
-        </p>
-        <h1 id="paper-title">
-          A Dialect-Aware Dialog<span class="title-bracket">[ue]</span>
-          Generation Framework<br class="desktop-break" />
-          Beyond Standard American English
-        </h1>
-        <p class="hero-description">
-          Understand the way people speak.<br class="mobile-break" />
-          Learn how an assistant should respond.
-        </p>
-        <div class="authors" aria-label="Authors">
-          <span>Jio Oh<sup>1,2,*</sup></span
-          ><span>Paul Vicinanza<sup>2</sup></span
-          ><span>Thomas Butler<sup>2</sup></span
-          ><span>Steven Euijong Whang<sup>1</sup></span
-          ><span>Dezhi Hong<sup>2</sup></span
-          ><span>Amani Namboori<sup>2</sup></span>
-        </div>
-        <p class="affiliations">
-          <span><sup>1</sup> KAIST</span><span><sup>2</sup> Amazon</span>
-        </p>
-        <p class="author-note">* Work done during an internship at Amazon.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="assets/paper.pdf"
-            ><svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6" /></svg
-            >Paper <span aria-hidden="true">↗</span></a
-          >
-          <a class="button" href="https://arxiv.org/abs/2601.22888v4"
-            >arXiv <span aria-hidden="true">↗</span></a
-          >
-          <a class="button" href="#availability" data-code-link
-            >Code <span class="button-status">Pending</span></a
-          >
-          <a class="button" href="#availability" data-data-link
-            >Dataset <span class="button-status">Pending</span></a
-          >
-          <a class="button button-quiet" href="#citation">{ } Cite</a>
-        </div>
-        <div class="hero-example">
-          <div class="example-topline">
-            <span class="eyebrow">SAME MEANING. DIFFERENT DIALECT.</span
-            ><span class="source-tag">Irish English · Table 1</span>
-          </div>
-          <div class="parallel-example">
-            <div class="source-sentence">
-              <span class="micro-label">STANDARD AMERICAN ENGLISH</span>
-              <p>
-                “I’m trying to <span class="source-term">organize</span> my
-                <span class="source-term">linen closet</span> better…”
-              </p>
-            </div>
-            <div class="example-arrow" aria-hidden="true">→</div>
-            <div class="target-sentence">
-              <span class="micro-label">DIALECTLLM-MODEL</span>
-              <p>
-                “I’m trying to <mark class="orthographic">organise</mark>
-                <mark class="morphosyntactic">me</mark>
-                <mark class="lexical">hot press</mark> better…”
-              </p>
-            </div>
-          </div>
-          <div class="feature-legend">
-            <span><i class="legend-dot lexical"></i>Vocabulary</span
-            ><span><i class="legend-dot orthographic"></i>Spelling</span
-            ><span><i class="legend-dot morphosyntactic"></i>Grammar</span
-            ><a href="#examples"
-              >Explore the differences <span aria-hidden="true">↓</span></a
-            >
-          </div>
-        </div>
-        <div class="metrics" aria-label="Project at a glance">
-          <div><strong>9</strong><span>English dialects</span></div>
-          <div>
-            <strong>400k<span>+</span></strong
-            ><span>generated dialogs</span>
-          </div>
-          <div>
-            <strong>97k<span>+</span></strong
-            ><span>benchmark QA pairs</span>
-          </div>
-          <div><strong>17</strong><span>LLMs evaluated</span></div>
-        </div>
-      </section>
+<section id="overview" class="wrap">
+  <div class="flow">
+    <div class="node">
+      <h3>Knowledge base</h3>
+      <p>Native linguists rate word mappings and 235 eWAVE grammar features from 1 to 4, once for users and once for models.</p>
+      <p class="tags"><mark class="v">vocabulary</mark> <mark class="s">spelling</mark> <mark class="g">grammar</mark></p>
+    </div>
+    <div class="edge" aria-hidden="true"><span>rules</span></div>
+    <div class="node">
+      <h3>Seed dialogs</h3>
+      <p>3,680 multi-turn dialogs in Standard American English, at 1, 2, 4 and 8 turns.</p>
+    </div>
+    <div class="edge" aria-hidden="true"><span>transform</span></div>
+    <div class="node">
+      <h3>Three datasets</h3>
+      <ul class="ds">
+        <li><b>OL</b> vocabulary and spelling</li>
+        <li><b>User</b> + grammar people use</li>
+        <li><b>Model</b> + grammar an assistant should use</li>
+      </ul>
+      <p class="sub">× 9 dialects ≈ 400k dialogs</p>
+    </div>
+    <div class="edge" aria-hidden="true"><span>use</span></div>
+    <div class="node">
+      <h3>Applications</h3>
+      <p class="win">Post-training helps on both DialectLLM-Bench and real-world text.</p>
+      <ul class="ds stacked">
+        <li><b>Evaluation</b>DialectLLM-Bench: 17 LLMs, 97k+ QA pairs</li>
+        <li><b>Post-Training</b>≈365k samples; +58 pts on DialectLLM-Bench, +19 pts on real-world text (ICE)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lead">
+    Over 80% of the 1.6B English speakers don’t use Standard American English, yet LLMs often misread
+    their dialect and reply with stereotyped text. DialectLLM builds parallel conversations in nine English
+    dialects from rules that native linguists checked, and it keeps what a user writes apart from what an
+    assistant should write. <a href="#example">See an example <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
+  </p>
+  <details class="abstract">
+    <summary>Abstract</summary>
+    <p>More than 80% of the 1.6B English speakers do not use Standard American English (SAE), yet LLMs often fail to correctly identify non-SAE dialects and generate stereotyped responses for their speakers. We introduce DialectLLM, the first large-scale framework for generating high-quality multi-dialectal conversational data encompassing the three pillars of written dialect—lexical (vocabulary), orthographic (spelling), and morphosyntactic (grammar) features. DialectLLM produces a dialect-parallel dialog dataset spanning nine English dialects. Partnering with native linguists, we design and validate SAE-to-dialect transformation rules, ensuring authenticity. Our approach challenges the prevailing practice of applying a single morphosyntactic feature set to both user utterances and model responses, showing that models should not reproduce up to 90% of the grammatical features of a dialect. Human evaluation confirms data quality, with annotators preferring DialectLLM over prior methods in 98.8% of pairwise comparisons for dialect naturalness. We then construct DialectLLM-Bench, a dialect-parallel benchmark with 50k+ dialogs, resulting in 97k+ QA pairs, and evaluate 17 LLMs on dialect identification and response generation tasks. Even frontier models achieve around 70% accuracy, fail to reach 40% for prominent dialects like Canadian English, and systematically misclassify non-SAE dialects as American or British. Beyond benchmarking, we show that DialectLLM data also serve as a scalable LLM post-training resource, suggesting a practical path toward dialect-aware conversational AI.</p>
+  </details>
+</section>
 
-      <section id="overview" class="section container">
-        <div class="section-heading">
-          <span class="section-index">01 / OVERVIEW</span>
-          <h2>English has more than one standard.</h2>
-          <p>
-            Conversational AI should understand that variation—and respond with
-            care.
-          </p>
-        </div>
-        <div class="overview-grid">
-          <div class="prose">
-            <p>
-              Language models often default to Standard American English,
-              missing the vocabulary, spelling, and grammar that shape other
-              English dialects. Simply adding more dialect markers can produce
-              exaggerated or unnatural text.
-            </p>
-            <p>
-              <strong
-                >DialectLLM combines linguistic knowledge, LLM transformations,
-                and native-linguist validation</strong
-              >
-              to generate parallel conversations across nine English dialects.
-              It separates features people use from features they want an
-              assistant to use.
-            </p>
-            <p>
-              The resulting data support two applications: measuring models’
-              dialect capabilities with <strong>DialectLLM-Bench</strong> and
-              improving those capabilities through post-training.
-            </p>
-            <a class="text-link" href="assets/paper.pdf#page=1"
-              >Read the full paper <span aria-hidden="true">↗</span></a
-            >
-          </div>
-          <aside class="key-insight">
-            <span class="micro-label">THE CENTRAL DISTINCTION</span>
-            <h3>
-              Understanding a dialect<br />doesn’t mean mirroring<br />every
-              feature.
-            </h3>
-            <div class="insight-number">Up to <strong>90%</strong></div>
-            <p>
-              of eWAVE grammatical features were marked by annotators as
-              unsuitable for model responses, depending on the dialect.
-            </p>
-            <span class="source-note"
-              >Native-linguist feature annotation · §3.1</span
-            >
-          </aside>
-        </div>
-        <details class="abstract">
-          <summary>Read the abstract <span aria-hidden="true">+</span></summary>
-          <p>
-            More than 80% of the 1.6B English speakers do not use Standard
-            American English (SAE), yet LLMs often fail to correctly identify
-            non-SAE dialects and generate stereotyped responses for their
-            speakers. We introduce DialectLLM, the first large-scale framework
-            for generating high-quality multi-dialectal conversational data
-            encompassing the three pillars of written dialect—lexical
-            (vocabulary), orthographic (spelling), and morphosyntactic (grammar)
-            features. DialectLLM produces a dialect-parallel dialog dataset
-            spanning nine English dialects. Partnering with native linguists, we
-            design and validate SAE-to-dialect transformation rules, ensuring
-            authenticity. Our approach challenges the prevailing practice of
-            applying a single morphosyntactic feature set to both user
-            utterances and model responses, showing that models should not
-            reproduce up to 90% of the grammatical features of a dialect. Human
-            evaluation confirms data quality, with annotators preferring
-            DialectLLM over prior methods in 98.8% of pairwise comparisons for
-            dialect naturalness. We then construct DialectLLM-Bench, a
-            dialect-parallel benchmark with 50k+ dialogs, resulting in 97k+ QA
-            pairs, and evaluate 17 LLMs on dialect identification and response
-            generation tasks. Even frontier models achieve under 70% accuracy,
-            fail to reach 50% for prominent dialects like Canadian English, and
-            systematically misclassify non-SAE dialects as American or British.
-            Beyond benchmarking, we show that DialectLLM data also serve as a
-            scalable LLM post-training resource, suggesting a practical path
-            toward dialect-aware conversational AI.
-          </p>
-        </details>
-      </section>
+<section id="motivation" class="wrap">
+  <h2><span>1</span>Dialect is more than grammar</h2>
+  <p>
+    Prior generators such as Multi-VALUE and Trans-EnV rewrite SAE text with rules from eWAVE, a
+    linguist-compiled atlas of 235 grammar features. That leaves out spelling and vocabulary, describes how
+    people speak rather than how an assistant should write, and is dated: our native linguists’ ratings agree
+    with eWAVE on only 34% of features. Here is the same request in Irish English.
+  </p>
+  <div class="card cmp" role="table" aria-label="Prior work vs. DialectLLM, Irish English">
+    <div class="cmp-row head" role="row">
+      <span role="columnheader">Generator</span><span role="columnheader">Output</span>
+      <span role="columnheader">Spelling</span><span role="columnheader">Vocabulary</span><span role="columnheader">Grammar</span>
+    </div>
+    <div class="cmp-row" role="row">
+      <span class="who" role="cell">SAE <small>source</small></span>
+      <p role="cell">I’m trying to organize my linen closet better, but it’s such a mess right now. Do you have any tips for keeping sheets neat and accessible?</p>
+      <span role="cell" data-l="Spelling"></span><span role="cell" data-l="Vocabulary"></span><span role="cell" data-l="Grammar"></span>
+    </div>
+    <div class="cmp-row" role="row">
+      <span class="who" role="cell">Multi-VALUE <small>Ziems et al., ACL’23</small></span>
+      <p role="cell"><mark class="g bad">Iare ’mming</mark> trying organize <mark class="g">me</mark> linen closet better, but <mark class="g bad">the thingis ’ssing</mark> such <mark class="g">the</mark> mess right now. <mark class="g">Y’all</mark> have any tips for keeping sheets neat and accessible?</p>
+      <span role="cell" data-l="Spelling"><i class="ck no" aria-label="no"></i></span><span role="cell" data-l="Vocabulary"><i class="ck no" aria-label="no"></i></span><span role="cell" data-l="Grammar"><i class="ck yes" aria-label="yes"></i></span>
+    </div>
+    <div class="cmp-row" role="row">
+      <span class="who" role="cell">Trans-EnV <small>Lee et al., NeurIPS’25</small></span>
+      <p role="cell">I’m trying to organize <mark class="g">me</mark> linen closet <mark class="g">where it’s,</mark> <mark class="g bad">like,</mark> such a mess right now <mark class="g">more good</mark>. <mark class="g bad">Thou</mark> have any tips for keeping sheets neat and accessible?</p>
+      <span role="cell" data-l="Spelling"><i class="ck no" aria-label="no"></i></span><span role="cell" data-l="Vocabulary"><i class="ck no" aria-label="no"></i></span><span role="cell" data-l="Grammar"><i class="ck yes" aria-label="yes"></i></span>
+    </div>
+    <div class="cmp-row ours" role="row">
+      <span class="who" role="cell">DialectLLM-Model <small>ours</small></span>
+      <p role="cell">I’m trying to <mark class="s">organise</mark> <mark class="g">me</mark> <mark class="v">hot press</mark> better, but it’s such a mess right now. <mark class="g">What tips ye have</mark> for keeping sheets neat and accessible?</p>
+      <span role="cell" data-l="Spelling"><i class="ck yes" aria-label="yes"></i></span><span role="cell" data-l="Vocabulary"><i class="ck yes" aria-label="yes"></i></span><span role="cell" data-l="Grammar"><i class="ck yes" aria-label="yes"></i></span>
+    </div>
+  </div>
+  <p class="cap">Red marks broken, archaic or caricatured forms; our Irish annotators flagged <em>thou</em> as archaic. Trans-EnV and DialectLLM outputs are from Table 1 of the paper; the Multi-VALUE output comes from its public code. <em>Hot press</em> is the Irish word for an airing cupboard.</p>
 
-      <section id="framework" class="section section-tinted">
-        <div class="container">
-          <div class="section-heading">
-            <span class="section-index">02 / THE FRAMEWORK</span>
-            <h2>Grounded in language.<br />Refined by people.</h2>
-            <p>
-              Five stages turn linguistic knowledge into dialect-parallel
-              conversations.
-            </p>
-          </div>
-          <ol class="pipeline-steps">
-            <li>
-              <span>01</span>
-              <h3>Collect</h3>
-              <p>
-                Candidate vocabulary, spelling, and grammar transformations.
-              </p>
-            </li>
-            <li>
-              <span>02</span>
-              <h3>Validate</h3>
-              <p>
-                Native linguists rate prevalence and suitability for model
-                replies.
-              </p>
-            </li>
-            <li>
-              <span>03</span>
-              <h3>Generate</h3>
-              <p>
-                Natural and indirect SAE seed dialogs over 1, 2, 4, or 8 turns.
-              </p>
-            </li>
-            <li>
-              <span>04</span>
-              <h3>Transform</h3>
-              <p>Apply OrthoLex changes, then grammar rules sequentially.</p>
-            </li>
-            <li>
-              <span>05</span>
-              <h3>Refine</h3>
-              <p>
-                Check transformations, correct errors, and preserve meaning.
-              </p>
-            </li>
-          </ol>
-          <figure class="paper-figure">
-            <a
-              href="assets/pipeline.png"
-              target="_blank"
-              rel="noopener"
-              aria-label="Open the full-size DialectLLM pipeline figure"
-              ><img
-                src="assets/pipeline.png"
-                alt="DialectLLM pipeline: native linguists review an OrthoLex wordbank and morphosyntactic feature library; SAE dialogs undergo transformations and revision to yield OrthoLex, User, and Model datasets for benchmarking and post-training."
-                width="1360"
-                height="790"
-                loading="lazy"
-            /></a>
-            <figcaption>
-              <span>Figure 1 from the paper.</span> A shared knowledge base
-              produces three complementary datasets.
-              <a href="assets/paper.pdf#page=4"
-                >See §3 <span aria-hidden="true">↗</span></a
-              >
-            </figcaption>
-          </figure>
-          <div class="method-note">
-            <span class="note-symbol" aria-hidden="true">↳</span>
-            <p>
-              <strong>Variation is probabilistic.</strong> Prevalence ratings of
-              1–4 map to rule-sampling probabilities of 0%, 30%, 60%, and 100%.
-              A valid feature need not appear in every conversation. Human
-              ratings take precedence during revision.
-            </p>
-          </div>
-        </div>
-      </section>
+  <div class="card split">
+    <div>
+      <p class="big">Native speakers preferred DialectLLM over Trans-EnV in <b>98.8%</b> of pairwise comparisons.</p>
+      <p class="cap">Win rate (%) for naturalness, three native speakers per dialect. Table 2(a).</p>
+    </div>
+    <div class="scroll">
+      <table class="nums">
+        <thead><tr><th scope="col"></th><th scope="col">AU</th><th scope="col">IN</th><th scope="col">IE</th><th scope="col">NG</th><th scope="col">PH</th><th scope="col">SC</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">User turns</th><td>99</td><td>99</td><td>97</td><td>98</td><td>100</td><td>99</td></tr>
+          <tr><th scope="row">Assistant replies</th><td>100</td><td>100</td><td>99</td><td>96</td><td>100</td><td>98</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
-      <section id="examples" class="section container">
-        <div class="section-heading">
-          <span class="section-index">03 / LANGUAGE IN CONTEXT</span>
-          <h2>Three dimensions.<br />Three ways to build a dialog.</h2>
-          <p>See how the transformation setting changes the same passage.</p>
-        </div>
-        <div class="variant-layout">
-          <div class="variant-explanation">
-            <div class="dimension">
-              <span class="dimension-icon lexical">L</span>
-              <div>
-                <h3>Lexical</h3>
-                <p>
-                  Vocabulary choices.<br /><span>parking lots → car parks</span>
-                </p>
-              </div>
-            </div>
-            <div class="dimension">
-              <span class="dimension-icon orthographic">O</span>
-              <div>
-                <h3>Orthographic</h3>
-                <p>
-                  Spelling conventions.<br /><span>travelers → travellers</span>
-                </p>
-              </div>
-            </div>
-            <div class="dimension">
-              <span class="dimension-icon morphosyntactic">M</span>
-              <div>
-                <h3>Morphosyntactic</h3>
-                <p>
-                  Grammar and sentence structure.<br /><span>you → youse</span>
-                </p>
-              </div>
-            </div>
-            <p class="source-note">
-              Examples shown here are from the paper, Table 6. They illustrate
-              transformation settings, not universal rules for every speaker.
-            </p>
-          </div>
-          <div class="variant-demo">
-            <div class="demo-heading">
-              <span class="micro-label">AUSTRALIAN ENGLISH</span
-              ><span class="source-tag">Published example</span>
-            </div>
-            <div
-              class="variant-controls"
-              role="group"
-              aria-label="Dataset variant"
-              data-enhanced
-              hidden
-            >
-              <button type="button" data-variant="ol" aria-pressed="false">
-                OrthoLex</button
-              ><button type="button" data-variant="user" aria-pressed="false">
-                User</button
-              ><button type="button" data-variant="model" aria-pressed="true">
-                Model
-              </button>
-            </div>
-            <div class="demo-context">
-              <span class="micro-label">CONTEXT</span>
-              <p>
-                A user asks where to find good food on a road trip through small
-                towns.
-              </p>
-            </div>
-            <div id="variant-content" aria-live="polite" aria-atomic="true">
-              <div class="demo-response">
-                <span class="micro-label" id="variant-name"
-                  >DIALECTLLM-MODEL · RESPONSE EXCERPT</span
-                >
-                <p id="variant-text">
-                  Look for places with
-                  <mark class="lexical">chockers car parks</mark> - that’s
-                  usually a good sign that locals eat there regularly. Many of
-                  these establishments
-                  <mark class="morphosyntactic">here</mark> are family-owned
-                  diners or cafes that have been serving
-                  <mark class="orthographic">travellers</mark> and community
-                  members for decades.
-                </p>
-              </div>
-              <p id="variant-note" class="demo-note">
-                Adds the subset of grammatical features that native linguists
-                marked as appropriate for model responses.
-              </p>
-            </div>
-            <details class="baseline">
-              <summary>Compare with the SAE source</summary>
-              <p>
-                Look for places with full parking lots - that’s usually a good
-                sign that locals eat there regularly. Many of these
-                establishments are family-owned diners or cafes that have been
-                serving travelers and community members for decades.
-              </p>
-            </details>
-          </div>
-        </div>
-        <div class="human-result">
-          <div>
-            <span class="eyebrow">NATIVE-SPEAKER EVALUATION</span>
-            <p>A different standard for assistant responses.</p>
-          </div>
-          <div>
-            <strong>80.65<span>%</span></strong>
-            <p>preferred <b>Model</b> over User</p>
-          </div>
-          <div>
-            <strong>4.23<span>%</span></strong>
-            <p>preferred <b>User</b> over Model</p>
-          </div>
-          <a href="assets/paper.pdf#page=7"
-            >Six dialects · §5.2 <span aria-hidden="true">↗</span></a
-          >
-        </div>
-      </section>
+<section id="framework" class="wrap">
+  <h2><span>2</span>Framework</h2>
+  <p>Native linguists review the rules once; the same knowledge base then produces three parallel datasets in each of nine dialects.</p>
+  <figure class="card fig">
+    <a href="assets/pipeline.png"><img src="assets/pipeline.png" width="1750" height="1062" alt="DialectLLM framework: a dialect knowledge base (OrthoLex wordbank and eWAVE feature library, rated by native linguists) feeds seed dialog generation and transformation, producing the OrthoLex, User and Model datasets used for DialectLLM-Bench and post-training." /></a>
+    <figcaption>Figure 1 from the paper.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Knowledge base</b>Native linguists rate word mappings and eWAVE features from 1 (absent) to 4 (required), separately for users and for models.</li>
+    <li><b>Seed dialogs</b>An LLM writes multi-turn dialogs in SAE.</li>
+    <li><b>Transformation</b>Vocabulary and spelling first, then grammar, giving the OL, User and Model datasets.</li>
+    <li><b>Multi-label assignment</b>If every change in a short dialog also fits another dialect, it gets that label too.</li>
+  </ol>
+  <p class="cap">Dialects: American (source), Australian, British, Canadian, Indian, Irish, Nigerian, Philippine and Scottish English. Speech, within-country variation and non-English dialects are left for future work.</p>
 
-      <section id="data" class="section section-tinted">
-        <div class="container">
-          <div class="section-heading">
-            <span class="section-index">04 / THE DATA</span>
-            <h2>One conversation.<br />Nine English dialects.</h2>
-            <p>
-              Parallel dialogs preserve the topic while varying its linguistic
-              expression.
-            </p>
-          </div>
-          <div
-            class="dialect-grid"
-            aria-label="The nine English dialects in the paper"
-          >
-            <div>
-              <span>US</span><strong>American</strong
-              ><small>SAE · source dialect</small>
-            </div>
-            <div>
-              <span>AU</span><strong>Australian</strong><small>English</small>
-            </div>
-            <div>
-              <span>GB</span><strong>British</strong
-              ><small>Standard · England</small>
-            </div>
-            <div>
-              <span>CA</span><strong>Canadian</strong><small>English</small>
-            </div>
-            <div>
-              <span>IN</span><strong>Indian</strong><small>English</small>
-            </div>
-            <div>
-              <span>IE</span><strong>Irish</strong><small>English</small>
-            </div>
-            <div>
-              <span>NG</span><strong>Nigerian</strong><small>English</small>
-            </div>
-            <div>
-              <span>PH</span><strong>Philippine</strong><small>English</small>
-            </div>
-            <div>
-              <span>SC</span><strong>Scottish</strong><small>English</small>
-            </div>
-          </div>
-          <div class="data-details">
-            <div>
-              <span class="micro-label">CONSTRUCTION</span>
-              <h3>400k+ generated dialogs</h3>
-              <p>
-                3,680 base dialogs, parallel across nine dialects, with four
-                turn variants and three transformation settings.
-              </p>
-            </div>
-            <div>
-              <span class="micro-label">BENCHMARK</span>
-              <h3>50k+ dialogs · 97k+ QA pairs</h3>
-              <p>
-                Dialect identification and response completion. Dialogs can have
-                multiple valid dialect labels when their features overlap.
-              </p>
-            </div>
-            <div>
-              <span class="micro-label">POST-TRAINING</span>
-              <h3>Approximately 365k samples</h3>
-              <p>
-                Training samples after filtering, with seed-disjoint splits: no
-                seed word appears in both the training and test sets.
-              </p>
-            </div>
-          </div>
-          <p class="scope-note">
-            Scope: written, country-level English varieties as defined in the
-            paper. Within-country variation, speech, accents, and non-English
-            dialects remain future directions.
-          </p>
-          <div id="availability" class="availability">
-            <div>
-              <span class="eyebrow">RELEASE STATUS</span>
-              <h3>Research today. Resources to follow.</h3>
-              <p>
-                The public data release is being prepared. The releasable subset
-                and download links will be added here.
-              </p>
-            </div>
-            <dl>
-              <div>
-                <dt>Dataset</dt>
-                <dd>
-                  <span class="pending-badge" data-data-status>Pending</span>
-                </dd>
-              </div>
-              <div>
-                <dt>Code</dt>
-                <dd>
-                  <span class="pending-badge" data-code-status>Pending</span>
-                </dd>
-              </div>
-              <div>
-                <dt>Paper</dt>
-                <dd>
-                  <a href="assets/paper.pdf"
-                    >Available <span aria-hidden="true">↗</span></a
-                  >
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
+  <div class="card example" id="example">
+    <div class="ex-head">
+      <h3>One reply, three datasets</h3>
+      <div class="seg-ctl" role="group" aria-label="Dataset" data-js hidden>
+        <button type="button" data-variant="ol" aria-pressed="false">OL</button><button type="button" data-variant="user" aria-pressed="false">User</button><button type="button" data-variant="model" aria-pressed="true">Model</button>
+      </div>
+    </div>
+    <p class="cap">Part of an assistant reply about finding food on a road trip, in Australian English (Table 6).</p>
+    <div aria-live="polite">
+      <p id="variant-text" class="ex-text">…Look for places with <mark class="v">chockers car parks</mark> - that’s usually a good sign that locals eat there regularly. Many of these establishments <mark class="g">here</mark> are family-owned diners or cafes that have been serving <mark class="s">travellers</mark> and community members for decades.…</p>
+      <p id="variant-note" class="cap">DialectLLM-Model keeps only the grammar features linguists marked as fine for an assistant.</p>
+    </div>
+    <details><summary>SAE source</summary><p>…Look for places with full parking lots - that’s usually a good sign that locals eat there regularly. Many of these establishments are family-owned diners or cafes that have been serving travelers and community members for decades.…</p></details>
+  </div>
+</section>
 
-      <section id="benchmark" class="section container">
-        <div class="section-heading">
-          <span class="section-index">05 / DIALECTLLM-BENCH</span>
-          <h2>Can a model tell the difference?</h2>
-          <p>
-            Two tasks test recognition and the selection of dialect-appropriate
-            responses.
-          </p>
-        </div>
-        <div class="task-cards">
-          <article>
-            <span class="task-number">A</span>
-            <div>
-              <h3>Dialect identification</h3>
-              <p>
-                Given a dialog, select its English dialect. Credit is given for
-                any valid dialect label assigned through feature compatibility.
-              </p>
-            </div>
-          </article>
-          <article>
-            <span class="task-number">B</span>
-            <div>
-              <h3>Response completion</h3>
-              <p>
-                Given the conversation and current user turn, choose the
-                dialect-appropriate reply from candidate responses.
-              </p>
-            </div>
-          </article>
-        </div>
-        <p class="benchmark-note">
-          <strong>What is measured:</strong> response completion is a
-          multiple-choice proxy for generation, not an open-ended generation
-          score. The candidate set is constructed so that only one response is
-          valid.
-        </p>
-        <div class="results-panel">
-          <div class="results-heading">
-            <div>
-              <span class="micro-label">EXPLORE THE PUBLISHED RESULTS</span>
-              <h3>Dialect capability, by model</h3>
-            </div>
-            <span class="source-tag">Figures 10 &amp; 11</span>
-          </div>
-          <div class="result-controls" data-enhanced hidden>
-            <label
-              >Task<select id="task-select">
-                <option value="identification">Dialect identification</option>
-                <option value="completion" selected>Response completion</option>
-              </select></label
-            >
-            <label
-              >Conversation length<select id="turn-select">
-                <option value="1">1 turn</option>
-                <option value="2">2 turns</option>
-                <option value="4">4 turns</option>
-                <option value="8" selected>8 turns</option>
-              </select></label
-            >
-            <label
-              >Order by<select id="sort-select">
-                <option value="paper">Paper order</option>
-                <option value="ol">OrthoLex accuracy</option>
-                <option value="user">User accuracy</option>
-                <option value="model">Model accuracy</option>
-              </select></label
-            >
-          </div>
-          <p id="result-summary" class="result-summary" aria-live="polite">
-            Response completion · 8 turns · 17 models, 18 configurations
-            (including Sonnet with reasoning).
-          </p>
-          <div
-            class="table-scroll"
-            tabindex="0"
-            role="region"
-            aria-label="Benchmark accuracy table, scroll horizontally on small screens"
-          >
-            <table id="results-table">
-              <caption id="results-caption" class="sr-only">
-                Response completion accuracy, 8 turns. Higher is better.
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Model / configuration</th>
-                  <th scope="col">
-                    <span class="table-key key-ol"></span>OrthoLex
-                    <span aria-hidden="true">↑</span>
-                  </th>
-                  <th scope="col">
-                    <span class="table-key key-user"></span>User
-                    <span aria-hidden="true">↑</span>
-                  </th>
-                  <th scope="col">
-                    <span class="table-key key-model"></span>Model
-                    <span aria-hidden="true">↑</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody id="results-body">
-                <tr>
-                  <th scope="row">Claude Haiku 4.5</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 70%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">70%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 45%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">45%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 52%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">52%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Claude Sonnet 4</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 80%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">80%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 62%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">62%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 70%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">70%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Claude Sonnet 4+R</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 83%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">83%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 66%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value best-score">66%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 73%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value best-score">73%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Claude Opus 4.1</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 85%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">85%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 66%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value best-score">66%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 73%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value best-score">73%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">DeepSeek V3.1</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 76%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">76%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 47%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">47%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 57%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">57%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">DeepSeek R1</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 87%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value best-score">87%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 52%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">52%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 63%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">63%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">GPT-OSS 20B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 73%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">73%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 39%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">39%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 53%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">53%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">GPT-OSS 120B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 81%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">81%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 48%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">48%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 64%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">64%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Qwen3 0.6B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 34%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">34%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 15%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">15%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 23%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">23%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Qwen3 1.7B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 40%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">40%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 16%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">16%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 23%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">23%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Qwen3 4B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 49%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">49%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 24%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">24%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 30%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">30%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Qwen3 8B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 56%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">56%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 27%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">27%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 36%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">36%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Qwen3 14B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 63%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">63%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 29%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">29%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 41%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">41%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Qwen3 32B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 70%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">70%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 35%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">35%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 47%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">47%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Qwen3 235B-A22B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 79%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">79%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 46%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">46%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 57%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">57%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Gemma3 4B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 46%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">46%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 22%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">22%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 31%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">31%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Gemma3 12B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 51%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">51%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 29%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">29%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 39%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">39%</span>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Gemma3 27B</th>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 60%; --bar-color: #7e9d55"
-                        ></span></span
-                      ><span class="score-value">60%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 36%; --bar-color: #aa83a6"
-                        ></span></span
-                      ><span class="score-value">36%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score">
-                      <span class="score-track" aria-hidden="true"
-                        ><span
-                          class="score-fill"
-                          style="--score: 47%; --bar-color: #3e8068"
-                        ></span></span
-                      ><span class="score-value">47%</span>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="results-footnote">
-            <p>
-              Accuracy (%) · higher is better · values retain the paper’s
-              two-decimal precision. “+R” denotes reasoning. Columns are dataset
-              variants, not speaker roles.
-            </p>
-            <a id="results-source" href="assets/paper.pdf#page=27"
-              >Source: Figure 11 <span aria-hidden="true">↗</span></a
-            >
-          </div>
-        </div>
-        <noscript
-          ><p class="scope-note">
-            The table shows response completion at 8 turns. Enable JavaScript to
-            explore both tasks and all four turn lengths.
-          </p></noscript
-        >
-      </section>
+<section id="user-model" class="wrap">
+  <h2><span>3</span>User vs. model features</h2>
+  <div class="carol">
+    <p class="q">“Carol was<mark class="g">, like,</mark> making lunch.”</p>
+    <p class="verdicts"><span class="ok">Natural from a user, even in SAE</span><span class="no">Undesired as an assistant’s reply</span></p>
+  </div>
+  <p>Prior work conflates the two and uses one feature set for users and models. Our native linguists rate every grammar feature twice, once for users and once for models, and up to 90% of a dialect’s features should stay out of model replies.</p>
+  <div class="card split wide-right">
+    <div>
+      <p class="big">Native speakers preferred the <b>DialectLLM-Model</b> reply in 81% of pairs; the User version won 4%.</p>
+      <ul class="legend">
+        <li><i class="k s-model"></i>DialectLLM-Model</li><li><i class="k s-tie"></i>No clear difference</li><li><i class="k s-user"></i>DialectLLM-User</li>
+      </ul>
+      <p class="cap">100 response pairs per dialect. Table 2(b). Annotators flagged the same features our linguists had marked as inappropriate for a model, such as <em>like</em>, <em>ye</em>/<em>youse</em> and zero articles.</p>
+    </div>
+    <div class="pb" role="list"><div class="pb-row" role="listitem" aria-label="Irish: DialectLLM-Model preferred 99%, no clear difference 0%, DialectLLM-User preferred 1%"><span>Irish</span><span class="pb-bar" aria-hidden="true"><span class="seg s-model" style="flex-grow:99"><b>99%</b></span><span class="seg s-user" style="flex-grow:1"></span></span><span class="pb-u" aria-hidden="true">1%</span></div><div class="pb-row" role="listitem" aria-label="Nigerian: DialectLLM-Model preferred 91%, no clear difference 1%, DialectLLM-User preferred 8%"><span>Nigerian</span><span class="pb-bar" aria-hidden="true"><span class="seg s-model" style="flex-grow:91"><b>91%</b></span><span class="seg s-tie" style="flex-grow:1"></span><span class="seg s-user" style="flex-grow:8"></span></span><span class="pb-u" aria-hidden="true">8%</span></div><div class="pb-row" role="listitem" aria-label="Philippine: DialectLLM-Model preferred 88%, no clear difference 7%, DialectLLM-User preferred 5%"><span>Philippine</span><span class="pb-bar" aria-hidden="true"><span class="seg s-model" style="flex-grow:88"><b>88%</b></span><span class="seg s-tie" style="flex-grow:7"><b>7%</b></span><span class="seg s-user" style="flex-grow:5"></span></span><span class="pb-u" aria-hidden="true">5%</span></div><div class="pb-row" role="listitem" aria-label="Australian: DialectLLM-Model preferred 80%, no clear difference 19%, DialectLLM-User preferred 1%"><span>Australian</span><span class="pb-bar" aria-hidden="true"><span class="seg s-model" style="flex-grow:80"><b>80%</b></span><span class="seg s-tie" style="flex-grow:19"><b>19%</b></span><span class="seg s-user" style="flex-grow:1"></span></span><span class="pb-u" aria-hidden="true">1%</span></div><div class="pb-row" role="listitem" aria-label="Scottish: DialectLLM-Model preferred 74%, no clear difference 22%, DialectLLM-User preferred 4%"><span>Scottish</span><span class="pb-bar" aria-hidden="true"><span class="seg s-model" style="flex-grow:74"><b>74%</b></span><span class="seg s-tie" style="flex-grow:22"><b>22%</b></span><span class="seg s-user" style="flex-grow:4"></span></span><span class="pb-u" aria-hidden="true">4%</span></div><div class="pb-row" role="listitem" aria-label="Indian: DialectLLM-Model preferred 53%, no clear difference 41%, DialectLLM-User preferred 6%"><span>Indian</span><span class="pb-bar" aria-hidden="true"><span class="seg s-model" style="flex-grow:53"><b>53%</b></span><span class="seg s-tie" style="flex-grow:41"><b>41%</b></span><span class="seg s-user" style="flex-grow:6"></span></span><span class="pb-u" aria-hidden="true">6%</span></div><div class="pb-row total" role="listitem" aria-label="All six: DialectLLM-Model preferred 80.65%, no clear difference 15.12%, DialectLLM-User preferred 4.23%"><span>All six</span><span class="pb-bar" aria-hidden="true"><span class="seg s-model" style="flex-grow:80.65"><b>81%</b></span><span class="seg s-tie" style="flex-grow:15.12"><b>15%</b></span><span class="seg s-user" style="flex-grow:4.23"></span></span><span class="pb-u" aria-hidden="true">4%</span></div></div>
+  </div>
+</section>
 
-      <section id="findings" class="section section-tinted">
-        <div class="container">
-          <div class="section-heading">
-            <span class="section-index">06 / WHAT WE LEARNED</span>
-            <h2>Better data changes the conversation.</h2>
-            <p>
-              Human evaluation, benchmark behavior, and a practical path to
-              improvement.
-            </p>
-          </div>
-          <div class="findings-grid">
-            <article class="finding">
-              <span class="finding-index">01 / NATURALNESS</span
-              ><strong class="finding-stat">98.8<span>%</span></strong>
-              <h3>Preferred over prior work</h3>
-              <p>
-                The paper reports native-speaker preference for DialectLLM over
-                Trans-EnV in pairwise comparisons of dialect naturalness across
-                six shared dialects.
-              </p>
-              <a href="assets/paper.pdf#page=7"
-                >Human evaluation · §5.2 <span aria-hidden="true">↗</span></a
-              >
-            </article>
-            <article class="finding">
-              <span class="finding-index">02 / MISIDENTIFICATION</span
-              ><strong class="finding-stat">33<span>%</span></strong>
-              <h3>Canadian English remains difficult</h3>
-              <p>
-                Claude Opus 4.1 identifies Canadian English correctly in 33% of
-                cases, while labeling 31% as American English, averaged across
-                turns.
-              </p>
-              <a href="assets/paper.pdf#page=8"
-                >Error analysis · §5.5 <span aria-hidden="true">↗</span></a
-              >
-            </article>
-            <article class="finding">
-              <span class="finding-index">03 / CONTEXT</span
-              ><strong class="finding-stat finding-stat-text"
-                >More ≠ better</strong
-              >
-              <h3>Longer dialogs expose shortcut behavior</h3>
-              <p>
-                Short dialogs can fit several dialects, rewarding biased
-                guesses. With more turns and clearer dialect signals, small
-                models’ identification accuracy can fall.
-              </p>
-              <a href="assets/paper.pdf#page=9"
-                >Context analysis · Figure 4(a)
-                <span aria-hidden="true">↗</span></a
-              >
-            </article>
-          </div>
-          <div class="training-block">
-            <div class="training-story">
-              <span class="eyebrow">POST-TRAINING</span>
-              <h3>Dialect awareness<br />can be learned.</h3>
-              <p>
-                Supervised fine-tuning on DialectLLM data substantially improves
-                performance. The paper evaluates Qwen3-8B and Gemma3-12B using
-                seed-disjoint training and test sets.
-              </p>
-              <p>
-                Training on response completion also improves dialect
-                identification. Transfer in the reverse direction is not
-                symmetric.
-              </p>
-              <a class="text-link" href="assets/paper.pdf#page=31"
-                >See Tables 11–14 <span aria-hidden="true">↗</span></a
-              >
-            </div>
-            <div class="training-chart">
-              <span class="micro-label">QWEN3-8B · RESPONSE COMPLETION</span>
-              <h4>From 31.0% to 98.5%</h4>
-              <p>1-turn dialogs · DialectLLM-Model</p>
-              <div class="training-bar-row">
-                <span>Base</span>
-                <div class="training-track">
-                  <div style="--value: 31%"></div>
-                </div>
-                <strong>31.0%</strong>
-              </div>
-              <div class="training-bar-row">
-                <span>SFT · 15%</span>
-                <div class="training-track">
-                  <div style="--value: 95.2%"></div>
-                </div>
-                <strong>95.2%</strong>
-              </div>
-              <div class="training-bar-row">
-                <span>SFT · full</span>
-                <div class="training-track">
-                  <div style="--value: 98.5%"></div>
-                </div>
-                <strong>98.5%</strong>
-              </div>
-              <p class="source-note">
-                Table 12, p. 31. “15%” and “full” refer to the fraction of the
-                training pool used. These are response-selection accuracies.
-              </p>
-            </div>
-          </div>
-          <figure class="paper-figure training-figure">
-            <a
-              href="assets/context-and-training.png"
-              target="_blank"
-              rel="noopener"
-              aria-label="Open the full-size context and training figure"
-              ><img
-                src="assets/context-and-training.png"
-                alt="Figure 4: smaller models lose identification accuracy as dialog length increases; Qwen3-8B response completion accuracy increases as more of the training pool is used."
-                width="1365"
-                height="438"
-                loading="lazy"
-            /></a>
-            <figcaption>
-              <span>Figure 4 from the paper.</span> Context length affects model
-              scales differently (left); response completion improves with more
-              post-training data (right). The right-hand x-axis uses log(1 + x)
-              spacing.
-            </figcaption>
-          </figure>
-        </div>
-      </section>
+<section id="bench" class="wrap">
+  <h2><span>4</span>DialectLLM-Bench</h2>
+  <p>Two tasks over 50k+ dialogs and 97k+ QA pairs. We evaluate 17 LLMs.</p>
+  <div class="tasks">
+    <div class="card task">
+      <h3>Dialect identification</h3>
+      <p class="cap">Which of 9 dialects is this dialog?</p>
+      <div class="bubble"><span>User</span><p>I <mark class="s">realised</mark> the <mark class="s">colour</mark> of the <mark class="s">theatre</mark> poster was <mark class="g">different to</mark> the sign, so we plan to get <mark class="v">takeaway</mark> at the <mark class="v">servo</mark>. Are <mark class="g">youse</mark> coming?</p></div>
+      <ul class="opts" aria-label="Answer options"><li>US</li><li>GB</li><li>CA</li><li class="on">AU</li><li>IN</li><li>IE</li><li>NG</li><li>PH</li><li>SC</li></ul>
+      <p class="cap">Answer: <b>Australian English</b></p>
+    </div>
+    <div class="card task">
+      <h3>Response completion</h3>
+      <p class="cap">Which assistant reply matches the user’s dialect?</p>
+      <div class="bubble"><span>User · earlier turns in Australian English</span><p>…What are some good options for finding decent food when you’re driving through small towns or rural areas?</p></div>
+      <ol class="cands">
+        <li><span>A</span><span>…Look for places with full parking lots … ask for recommendations at gas stations</span><i>US</i></li>
+        <li class="on"><span>B</span><span>…Look for places with <mark class="v">chockers car parks</mark> … ask for recommendations at <mark class="v">service stations</mark></span><i>AU ✓</i></li>
+      </ol>
+      <p class="cap">+ 7 more candidates, one per dialect</p>
+    </div>
+  </div>
 
-      <section id="citation" class="section container citation-section">
-        <div class="section-heading">
-          <span class="section-index">07 / CITE THIS WORK</span>
-          <h2>Build on DialectLLM.</h2>
-          <p>
-            If this framework or benchmark supports your research, please cite
-            the paper.
-          </p>
-        </div>
-        <div class="citation-box">
-          <div class="citation-toolbar">
-            <span>BibTeX</span>
-            <div>
-              <a href="assets/citation.bib" download
-                >Download .bib <span aria-hidden="true">↓</span></a
-              ><button id="copy-citation" type="button" data-enhanced hidden>
-                Copy citation
-              </button>
-            </div>
-          </div>
-          <pre><code id="bibtex">@misc{oh2026dialectllm,
-  title = {DialectLLM: A Dialect-Aware Dialog[ue] Generation
-           Framework Beyond Standard American English},
-  author = {Jio Oh and Paul Vicinanza and Thomas Butler and
-            Steven Euijong Whang and Dezhi Hong and Amani Namboori},
-  year = {2026},
-  eprint = {2601.22888},
-  archivePrefix = {arXiv},
-  primaryClass = {cs.CL},
-  url = {https://arxiv.org/abs/2601.22888}
+  <div class="card results" id="results">
+    <div class="tabs" role="tablist" data-js hidden>
+      <button type="button" role="tab" data-task="identification" aria-selected="false">Identification</button><button type="button" role="tab" data-task="completion" aria-selected="true">Response completion</button>
+    </div>
+    <div class="res-bar">
+      <div class="seg-ctl" role="group" aria-label="Dialog length" data-js hidden>
+        <span>Dialog length</span><button type="button" data-turn="1" aria-pressed="false">1</button><button type="button" data-turn="2" aria-pressed="false">2</button><button type="button" data-turn="4" aria-pressed="false">4</button><button type="button" data-turn="8" aria-pressed="true">8</button>
+      </div>
+      <ul class="legend">
+        <li><i class="k dot ol"></i>DialectLLM-OL</li><li><i class="k dot model"></i>DialectLLM-Model</li><li><i class="k dot user"></i>DialectLLM-User</li>
+      </ul>
+    </div>
+    <p class="cap" id="res-sub">Response completion accuracy, 8-turn dialogs</p>
+    <div class="dp" id="dp" role="list"><div class="dp-row" role="listitem" aria-label="Claude-Haiku-4.5: OL 70%, Model 52%, User 45%"><span class="dp-name">Claude-Haiku-4.5</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:45%;width:25%"></span><span class="dot ol" style="left:70%" title="OL 70%"></span><span class="dot model" style="left:52%" title="Model 52%"></span><span class="dot user" style="left:45%" title="User 45%"></span></span></div><div class="dp-row" role="listitem" aria-label="Claude-Sonnet-4: OL 80%, Model 70%, User 62%"><span class="dp-name">Claude-Sonnet-4</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:62%;width:18%"></span><span class="dot ol" style="left:80%" title="OL 80%"></span><span class="dot model" style="left:70%" title="Model 70%"></span><span class="dot user" style="left:62%" title="User 62%"></span></span></div><div class="dp-row" role="listitem" aria-label="Claude-Sonnet-4+R: OL 83%, Model 73%, User 66%"><span class="dp-name">Claude-Sonnet-4+R</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:66%;width:17%"></span><span class="dot ol" style="left:83%" title="OL 83%"></span><span class="dot model" style="left:73%" title="Model 73%"></span><span class="dot user" style="left:66%" title="User 66%"></span></span></div><div class="dp-row" role="listitem" aria-label="Claude-Opus-4.1: OL 85%, Model 73%, User 66%"><span class="dp-name">Claude-Opus-4.1</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:66%;width:19%"></span><span class="dot ol" style="left:85%" title="OL 85%"></span><span class="dot model" style="left:73%" title="Model 73%"></span><span class="dot user" style="left:66%" title="User 66%"></span></span></div><div class="dp-row gap" role="listitem" aria-label="DeepSeek-V3.1: OL 76%, Model 57%, User 47%"><span class="dp-name">DeepSeek-V3.1</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:47%;width:29%"></span><span class="dot ol" style="left:76%" title="OL 76%"></span><span class="dot model" style="left:57%" title="Model 57%"></span><span class="dot user" style="left:47%" title="User 47%"></span></span></div><div class="dp-row" role="listitem" aria-label="DeepSeek-R1: OL 87%, Model 63%, User 52%"><span class="dp-name">DeepSeek-R1</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:52%;width:35%"></span><span class="dot ol" style="left:87%" title="OL 87%"></span><span class="dot model" style="left:63%" title="Model 63%"></span><span class="dot user" style="left:52%" title="User 52%"></span></span></div><div class="dp-row gap" role="listitem" aria-label="GPT-OSS-20B: OL 73%, Model 53%, User 39%"><span class="dp-name">GPT-OSS-20B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:39%;width:34%"></span><span class="dot ol" style="left:73%" title="OL 73%"></span><span class="dot model" style="left:53%" title="Model 53%"></span><span class="dot user" style="left:39%" title="User 39%"></span></span></div><div class="dp-row" role="listitem" aria-label="GPT-OSS-120B: OL 81%, Model 64%, User 48%"><span class="dp-name">GPT-OSS-120B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:48%;width:33%"></span><span class="dot ol" style="left:81%" title="OL 81%"></span><span class="dot model" style="left:64%" title="Model 64%"></span><span class="dot user" style="left:48%" title="User 48%"></span></span></div><div class="dp-row gap" role="listitem" aria-label="Qwen3-0.6B: OL 34%, Model 23%, User 15%"><span class="dp-name">Qwen3-0.6B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:15%;width:19%"></span><span class="dot ol" style="left:34%" title="OL 34%"></span><span class="dot model" style="left:23%" title="Model 23%"></span><span class="dot user" style="left:15%" title="User 15%"></span></span></div><div class="dp-row" role="listitem" aria-label="Qwen3-1.7B: OL 40%, Model 23%, User 16%"><span class="dp-name">Qwen3-1.7B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:16%;width:24%"></span><span class="dot ol" style="left:40%" title="OL 40%"></span><span class="dot model" style="left:23%" title="Model 23%"></span><span class="dot user" style="left:16%" title="User 16%"></span></span></div><div class="dp-row" role="listitem" aria-label="Qwen3-4B: OL 49%, Model 30%, User 24%"><span class="dp-name">Qwen3-4B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:24%;width:25%"></span><span class="dot ol" style="left:49%" title="OL 49%"></span><span class="dot model" style="left:30%" title="Model 30%"></span><span class="dot user" style="left:24%" title="User 24%"></span></span></div><div class="dp-row" role="listitem" aria-label="Qwen3-8B: OL 56%, Model 36%, User 27%"><span class="dp-name">Qwen3-8B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:27%;width:29%"></span><span class="dot ol" style="left:56%" title="OL 56%"></span><span class="dot model" style="left:36%" title="Model 36%"></span><span class="dot user" style="left:27%" title="User 27%"></span></span></div><div class="dp-row" role="listitem" aria-label="Qwen3-14B: OL 63%, Model 41%, User 29%"><span class="dp-name">Qwen3-14B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:29%;width:34%"></span><span class="dot ol" style="left:63%" title="OL 63%"></span><span class="dot model" style="left:41%" title="Model 41%"></span><span class="dot user" style="left:29%" title="User 29%"></span></span></div><div class="dp-row" role="listitem" aria-label="Qwen3-32B: OL 70%, Model 47%, User 35%"><span class="dp-name">Qwen3-32B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:35%;width:35%"></span><span class="dot ol" style="left:70%" title="OL 70%"></span><span class="dot model" style="left:47%" title="Model 47%"></span><span class="dot user" style="left:35%" title="User 35%"></span></span></div><div class="dp-row" role="listitem" aria-label="Qwen3-235B-A22B: OL 79%, Model 57%, User 46%"><span class="dp-name">Qwen3-235B-A22B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:46%;width:33%"></span><span class="dot ol" style="left:79%" title="OL 79%"></span><span class="dot model" style="left:57%" title="Model 57%"></span><span class="dot user" style="left:46%" title="User 46%"></span></span></div><div class="dp-row gap" role="listitem" aria-label="Gemma3-4B: OL 46%, Model 31%, User 22%"><span class="dp-name">Gemma3-4B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:22%;width:24%"></span><span class="dot ol" style="left:46%" title="OL 46%"></span><span class="dot model" style="left:31%" title="Model 31%"></span><span class="dot user" style="left:22%" title="User 22%"></span></span></div><div class="dp-row" role="listitem" aria-label="Gemma3-12B: OL 51%, Model 39%, User 29%"><span class="dp-name">Gemma3-12B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:29%;width:22%"></span><span class="dot ol" style="left:51%" title="OL 51%"></span><span class="dot model" style="left:39%" title="Model 39%"></span><span class="dot user" style="left:29%" title="User 29%"></span></span></div><div class="dp-row" role="listitem" aria-label="Gemma3-27B: OL 60%, Model 47%, User 36%"><span class="dp-name">Gemma3-27B</span><span class="dp-track" aria-hidden="true"><span class="dp-range" style="left:36%;width:24%"></span><span class="dot ol" style="left:60%" title="OL 60%"></span><span class="dot model" style="left:47%" title="Model 47%"></span><span class="dot user" style="left:36%" title="User 36%"></span></span></div></div>
+    <div class="dp-axis" aria-hidden="true"><span></span><span class="ticks"><i>0</i><i>25</i><i>50</i><i>75</i><i>100%</i></span></div>
+    <details class="numbers">
+      <summary>Show numbers</summary>
+      <div class="scroll"><table class="nums left">
+        <thead><tr><th scope="col">Model</th><th scope="col">OL</th><th scope="col">Model</th><th scope="col">User</th></tr></thead>
+        <tbody id="dp-table"><tr><th scope="row">Claude-Haiku-4.5</th><td>70</td><td>52</td><td>45</td></tr><tr><th scope="row">Claude-Sonnet-4</th><td>80</td><td>70</td><td>62</td></tr><tr><th scope="row">Claude-Sonnet-4+R</th><td>83</td><td>73</td><td>66</td></tr><tr><th scope="row">Claude-Opus-4.1</th><td>85</td><td>73</td><td>66</td></tr><tr><th scope="row">DeepSeek-V3.1</th><td>76</td><td>57</td><td>47</td></tr><tr><th scope="row">DeepSeek-R1</th><td>87</td><td>63</td><td>52</td></tr><tr><th scope="row">GPT-OSS-20B</th><td>73</td><td>53</td><td>39</td></tr><tr><th scope="row">GPT-OSS-120B</th><td>81</td><td>64</td><td>48</td></tr><tr><th scope="row">Qwen3-0.6B</th><td>34</td><td>23</td><td>15</td></tr><tr><th scope="row">Qwen3-1.7B</th><td>40</td><td>23</td><td>16</td></tr><tr><th scope="row">Qwen3-4B</th><td>49</td><td>30</td><td>24</td></tr><tr><th scope="row">Qwen3-8B</th><td>56</td><td>36</td><td>27</td></tr><tr><th scope="row">Qwen3-14B</th><td>63</td><td>41</td><td>29</td></tr><tr><th scope="row">Qwen3-32B</th><td>70</td><td>47</td><td>35</td></tr><tr><th scope="row">Qwen3-235B-A22B</th><td>79</td><td>57</td><td>46</td></tr><tr><th scope="row">Gemma3-4B</th><td>46</td><td>31</td><td>22</td></tr><tr><th scope="row">Gemma3-12B</th><td>51</td><td>39</td><td>29</td></tr><tr><th scope="row">Gemma3-27B</th><td>60</td><td>47</td><td>36</td></tr></tbody>
+      </table></div>
+    </details>
+    <p class="cap">Figures 10 and 11 of the paper. OL changes vocabulary and spelling only; Model and User add grammar. +R: with reasoning.</p>
+  </div>
+  <ul class="findings">
+    <li>Frontier models reach only about 70%, and all stay below 40% on Canadian English.</li>
+    <li>Errors drift toward high-resource US or British English.</li>
+    <li>Models score lowest on the User set, where grammar changes are strongest.</li>
+    <li>Accuracy rises with model size, then plateaus at the largest models.</li>
+  </ul>
+</section>
+
+<section id="post-training" class="wrap">
+  <h2><span>5</span>Post-training</h2>
+  <p>We fine-tune Qwen3-8B on DialectLLM data. The training pool has about 365k samples, no seed dialog appears in both training and test, and the numbers below use 15% of the pool.</p>
+  <div class="card">
+    <div class="db-head">
+      <h3>Qwen3-8B, dialect identification accuracy (%)</h3>
+      <ul class="legend"><li><i class="k dot base"></i>Qwen3-8B</li><li><i class="k dot model"></i>+ DialectLLM post-training</li></ul>
+    </div>
+    <div class="db-cols">
+      <div><p class="db-sub"><b>DialectLLM-Bench</b> by number of turns</p><div class="db" role="list"><div class="db-row" role="listitem" aria-label="1 turn: 34.0% before, 84.8% after"><span>1 turn</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:34.0%;width:50.8%"></span><span class="dot base" style="left:34.0%"></span><span class="dot model" style="left:84.8%"></span></span><span class="db-v" aria-hidden="true">34.0 → <b>84.8</b></span></div><div class="db-row" role="listitem" aria-label="2 turns: 31.7% before, 89.3% after"><span>2 turns</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:31.7%;width:57.6%"></span><span class="dot base" style="left:31.7%"></span><span class="dot model" style="left:89.3%"></span></span><span class="db-v" aria-hidden="true">31.7 → <b>89.3</b></span></div><div class="db-row" role="listitem" aria-label="4 turns: 32.0% before, 93.0% after"><span>4 turns</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:32.0%;width:61.0%"></span><span class="dot base" style="left:32.0%"></span><span class="dot model" style="left:93.0%"></span></span><span class="db-v" aria-hidden="true">32.0 → <b>93.0</b></span></div><div class="db-row" role="listitem" aria-label="8 turns: 32.6% before, 95.6% after"><span>8 turns</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:32.6%;width:63.0%"></span><span class="dot base" style="left:32.6%"></span><span class="dot model" style="left:95.6%"></span></span><span class="db-v" aria-hidden="true">32.6 → <b>95.6</b></span></div><div class="db-row total" role="listitem" aria-label="Average: 32.6% before, 90.7% after"><span>Average</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:32.6%;width:58.1%"></span><span class="dot base" style="left:32.6%"></span><span class="dot model" style="left:90.7%"></span></span><span class="db-v" aria-hidden="true">32.6 → <b>90.7</b></span></div></div></div>
+      <div><p class="db-sub"><b>Real text</b> International Corpus of English (ICE)</p><div class="db" role="list"><div class="db-row" role="listitem" aria-label="Australian: 11.2% before, 28.2% after"><span>Australian</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:11.2%;width:17.0%"></span><span class="dot base" style="left:11.2%"></span><span class="dot model" style="left:28.2%"></span></span><span class="db-v" aria-hidden="true">11.2 → <b>28.2</b></span></div><div class="db-row" role="listitem" aria-label="Nigerian: 27.3% before, 55.3% after"><span>Nigerian</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:27.3%;width:28.0%"></span><span class="dot base" style="left:27.3%"></span><span class="dot model" style="left:55.3%"></span></span><span class="db-v" aria-hidden="true">27.3 → <b>55.3</b></span></div><div class="db-row" role="listitem" aria-label="Indian: 44.1% before, 89.7% after"><span>Indian</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:44.1%;width:45.6%"></span><span class="dot base" style="left:44.1%"></span><span class="dot model" style="left:89.7%"></span></span><span class="db-v" aria-hidden="true">44.1 → <b>89.7</b></span></div><div class="db-row" role="listitem" aria-label="Irish: 31.2% before, 29.2% after"><span>Irish</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:29.2%;width:2.0%"></span><span class="dot base" style="left:31.2%"></span><span class="dot model" style="left:29.2%"></span></span><span class="db-v" aria-hidden="true">31.2 → <b>29.2</b></span></div><div class="db-row" role="listitem" aria-label="Philippine: 57.3% before, 70.6% after"><span>Philippine</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:57.3%;width:13.3%"></span><span class="dot base" style="left:57.3%"></span><span class="dot model" style="left:70.6%"></span></span><span class="db-v" aria-hidden="true">57.3 → <b>70.6</b></span></div><div class="db-row" role="listitem" aria-label="American: 62.5% before, 76.6% after"><span>American</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:62.5%;width:14.1%"></span><span class="dot base" style="left:62.5%"></span><span class="dot model" style="left:76.6%"></span></span><span class="db-v" aria-hidden="true">62.5 → <b>76.6</b></span></div><div class="db-row total" role="listitem" aria-label="Average: 38.9% before, 58.3% after"><span>Average</span><span class="db-track" aria-hidden="true"><span class="db-line" style="left:38.9%;width:19.4%"></span><span class="dot base" style="left:38.9%"></span><span class="dot model" style="left:58.3%"></span></span><span class="db-v" aria-hidden="true">38.9 → <b>58.3</b></span></div></div></div>
+    </div>
+    <p class="cap">Tables 11 and 16. Irish drops because it shares features with Scottish (e.g., “wee” meaning “small”). Restricted to the six dialects in ICE (no Scottish), Irish goes from 48.2 to 75.8 and the average from 47.4 to 72.7.</p>
+  </div>
+  <ul class="findings">
+    <li>Post-training lifts DialectLLM-Bench accuracy from 32.6 to 90.7.</li>
+    <li>The gains carry over to real text (ICE): 38.9 to 58.3, up on 5 of 6 dialects.</li>
+    <li>Training on response completion also improves identification by 16 to 20 points; the reverse does not hold.</li>
+  </ul>
+  <figure class="card fig">
+    <a href="assets/context-and-training.png"><img src="assets/context-and-training.png" width="1365" height="438" loading="lazy" alt="Figure 4. Left: identification accuracy by model size and number of turns. Right: Qwen3-8B response completion accuracy against the share of the training pool used." /></a>
+    <figcaption>Figure 4. (a) Small models lose identification accuracy on longer dialogs: short dialogs fit several dialects, which rewards guessing US or GB. (b) Response completion keeps improving as more of the training pool is used.</figcaption>
+  </figure>
+</section>
+
+<section id="citation" class="wrap">
+  <h2>Citation</h2>
+  <p class="cap">Code and dataset release in preparation; links will appear at the top of this page.</p>
+  <div class="bib">
+    <button type="button" id="copy" data-js hidden>Copy</button>
+    <pre><code id="bib">@inproceedings{
+oh2026dialectllm,
+title={Dialect{LLM}: A Dialect-Aware Dialog[ue] Generation Framework Beyond Standard American English},
+author={Jio Oh and Paul Vicinanza and Thomas Butler and Steven Euijong Whang and Dezhi Hong and Amani Namboori},
+booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+year={2026},
+url={https://openreview.net/forum?id=NcciyroKQl}
 }</code></pre>
-          <p id="copy-status" class="sr-only" role="status"></p>
-        </div>
-      </section>
-    </main>
-    <footer class="site-footer container">
-      <div>
-        <a class="brand" href="#"
-          >Dialect<span>LLM</span><span class="wordmark-period">.</span></a
-        >
-        <p>Many dialects. A shared conversation.</p>
-      </div>
-      <div class="footer-links">
-        <a href="https://arxiv.org/abs/2601.22888v4">Paper</a
-        ><a href="#availability">Resources</a
-        ><a href="mailto:harryoh99@kaist.ac.kr">Contact</a
-        ><a href="#">Back to top ↑</a>
-      </div>
-      <p class="footer-note">
-        © 2026 DialectLLM authors. Based on the supplied paper, arXiv v4 · July
-        2026.
-      </p>
-    </footer>
-  </body>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <span>DialectLLM · KAIST and Amazon · NeurIPS 2026</span>
+  <span>Contact: <a href="mailto:harryoh99@kaist.ac.kr">harryoh99@kaist.ac.kr</a></span>
+</footer>
+<script src="assets/benchmark-data.js"></script>
+<script src="script.js"></script>
+</body>
 </html>
